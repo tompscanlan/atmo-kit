@@ -195,7 +195,10 @@
 			launchConfetti();
 			if (!share) return;
 			shareModalTitle = 'Event created!';
-			shareModalText = `I'm hosting "${eventData.name}"!\n\n${shareUrl}`;
+			// Someone posting for another account (such as a group) names that host.
+			const hostName = !isHost && hostProfile?.displayName;
+			const hosting = hostName ? `${hostName} is hosting` : "I'm hosting";
+			shareModalText = `${hosting} "${eventData.name}"!\n\n${shareUrl}`;
 			canSetEventComments = isHost;
 			showShareModal = true;
 		}
