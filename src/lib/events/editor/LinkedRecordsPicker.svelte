@@ -81,10 +81,10 @@
 	side="bottom"
 	sideOffset={8}
 	class="w-56 p-1"
-	aria-label="Add linked record"
+	aria-label="Link a record"
 >
 	{#snippet trigger({ props })}<Button {...props} size="sm"
-			><Icon img={Plus} size={16} />Add linked record</Button
+			><Icon img={Plus} size={16} />Link a record</Button
 		>{/snippet}
 	<Button
 		variant="ghost"

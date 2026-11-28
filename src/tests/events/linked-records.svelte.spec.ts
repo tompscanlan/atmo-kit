@@ -45,7 +45,7 @@ function adapter() {
 	};
 }
 async function openPicker(kind = 'Grain.social album') {
-	await page.getByRole('button', { name: 'Add linked record', exact: true }).click();
+	await page.getByRole('button', { name: 'Link a record', exact: true }).click();
 	await page.getByRole('button', { name: kind, exact: true }).click();
 }
 function eventProps(a = adapter(), overrides: Record<string, unknown> = {}) {
@@ -305,7 +305,7 @@ describe('Semble collections', () => {
 	});
 	it('offers no Semble picker without a loader', async () => {
 		await render(LinkedRecordsFixture, { adapter: adapter(), viewer });
-		await page.getByRole('button', { name: 'Add linked record', exact: true }).click();
+		await page.getByRole('button', { name: 'Link a record', exact: true }).click();
 		await expect.element(page.getByRole('button', { name: 'Streamplace stream' })).toBeVisible();
 		await expect
 			.element(page.getByRole('button', { name: 'Semble collection' }))
