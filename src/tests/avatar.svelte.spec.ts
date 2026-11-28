@@ -1,7 +1,9 @@
 import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { Users } from '@sketchyicons/svelte';
 import Avatar from '../lib/components/Avatar.svelte';
+import Icon from '../lib/components/Icon.svelte';
 import '../routes/layout.css';
 
 const photo = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="pink"/></svg>')}`;
@@ -57,5 +59,16 @@ describe('Avatar', () => {
 		await rerender({ src: replacement });
 		expect(avatar.element().querySelector('img')?.getAttribute('src')).toBe(replacement);
 		expect(avatar.element().querySelector('svg')).toBeNull();
+	});
+
+	it('falls back to the icon the caller passes', async () => {
+		const { container } = await render(Icon, { img: Users });
+		const users = container.querySelector('svg')!.innerHTML;
+		await render(Avatar, { name: 'Test Person' });
+		await render(Avatar, { name: 'Test Group', icon: Users });
+		const person = page.getByRole('img', { name: 'Test Person', exact: true }).element();
+		const group = page.getByRole('img', { name: 'Test Group', exact: true }).element();
+		expect(group.querySelector('svg')!.innerHTML).toBe(users);
+		expect(person.querySelector('svg')!.innerHTML).not.toBe(users);
 	});
 });

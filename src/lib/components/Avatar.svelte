@@ -1,18 +1,21 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { cn } from '../utils.js';
-	import { UserRound } from '@sketchyicons/svelte';
+	import { UserRound, type IconNode } from '@sketchyicons/svelte';
 	import Icon from './Icon.svelte';
 	let {
 		name,
 		src,
 		size = 36,
+		icon = UserRound,
 		class: className,
 		...rest
 	}: Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
 		name: string;
 		src?: string;
 		size?: number;
+		/** Shown when there is no picture. Defaults to a single person. */
+		icon?: IconNode;
 	} = $props();
 	let failedSrc = $state<string>();
 </script>
@@ -30,6 +33,6 @@
 	{#if src && src !== failedSrc}
 		<img {src} alt="" class="block size-full object-cover" onerror={() => (failedSrc = src)} />
 	{:else}
-		<Icon img={UserRound} class="size-3/5" />
+		<Icon img={icon} class="size-3/5" />
 	{/if}
 </span>
