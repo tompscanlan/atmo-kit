@@ -73,8 +73,10 @@ describe('"Event created" share text', () => {
 		expect(await intentText()).toMatch(/^I'm hosting "Small web, big ideas"!\n\n/);
 	});
 
-	it('stays in the first person when the host has no display name', async () => {
+	it('names the host by its handle when it has no display name', async () => {
 		createdPage({ did: groupDid, handle: 'walks.example.com' }, manualSharer);
-		expect(await intentText()).toMatch(/^I'm hosting "Small web, big ideas"!\n\n/);
+		expect(await intentText()).toMatch(
+			/^walks\.example\.com is hosting "Small web, big ideas"!\n\n/
+		);
 	});
 });
