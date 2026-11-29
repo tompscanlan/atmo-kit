@@ -8,15 +8,19 @@
 		viewer,
 		eventData = null,
 		visibilityOptions,
-		confirmVisibility
+		confirmVisibility,
+		visibility: initialVisibility = 'public'
 	}: {
 		adapter: EditorAdapter;
 		viewer: EditorViewer;
 		eventData?: FlatEventRecord | null;
 		visibilityOptions?: readonly (Visibility | VisibilityOption)[];
 		confirmVisibility?(next: string): boolean | Promise<boolean>;
+		/** The page's value before the editor mounts. */
+		visibility?: string;
 	} = $props();
-	let visibility = $state<string>('public');
+	// svelte-ignore state_referenced_locally
+	let visibility = $state<string>(initialVisibility);
 </script>
 
 <EventEditor
