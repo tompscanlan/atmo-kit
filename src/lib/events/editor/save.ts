@@ -6,7 +6,7 @@ import { datetimeLocalToISO } from '../date-format.js';
 import { designs, resolveAccentColor } from '../thumbnails/designs.js';
 import type { FlatEventRecord } from '../contrail.js';
 import type { EventTheme } from '../theme.js';
-import type { EventLocation, EventMode, Visibility } from './types.js';
+import type { EventLocation, EventMode } from './types.js';
 import { normalizeEventLocations } from './location.js';
 import type { EventData } from '../event-types.js';
 import { getEventThumbnail } from '../event-media.js';
@@ -134,7 +134,7 @@ export async function buildEventRecord(args: {
 	timezone: string;
 	mode: EventMode;
 	/** Null when no Public / Unlisted choice was offered: the discovery preference is left as it is. */
-	visibility: Visibility | null;
+	visibility: string | null;
 	theme: EventTheme;
 	links: Array<{ uri: string; name: string }>;
 	location: EventLocation | null;

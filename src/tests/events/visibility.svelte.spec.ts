@@ -37,6 +37,60 @@ describe('the editor visibility switch', () => {
 		await expect.element(chosen()).toHaveTextContent('unlisted');
 	});
 
+	const members = {
+		value: 'members',
+		label: 'Members only',
+		description: "Only the group's members can see it."
+	};
+
+	it("offers the page's own choice with its words, and the bound value follows the pick", async () => {
+		const confirmVisibility = vi.fn<(next: string) => boolean>(() => true);
+		render(VisibilityFixture, {
+			adapter: createAdapter(),
+			viewer,
+			visibilityOptions: ['public', 'unlisted', members],
+			confirmVisibility
+		});
+		await choice('Members only').click();
+		await expect.element(chosen()).toHaveTextContent('members');
+		await expect.element(page.getByText("Only the group's members can see it.")).toBeVisible();
+		expect(confirmVisibility.mock.calls.map(([next]) => next)).toEqual(['members']);
+		await choice('Unlisted').click();
+		await expect
+			.element(page.getByText('Public to anyone with the link, but hidden from discovery.'))
+			.toBeVisible();
+	});
+
+	it("shows a choice the host can't pick, with the reason, and never picks it", async () => {
+		const reason = 'Only admins can post members-only events.';
+		const confirmVisibility = vi.fn<(next: string) => boolean>(() => true);
+		render(VisibilityFixture, {
+			adapter: createAdapter(),
+			viewer,
+			visibilityOptions: ['public', 'unlisted', { ...members, unavailable: reason }],
+			confirmVisibility
+		});
+		await expect.element(choice('Members only')).toBeDisabled();
+		await expect.element(choice('Members only')).toHaveAccessibleDescription(reason);
+		await expect.element(page.getByText(reason)).toBeVisible();
+		await choice('Members only').click({ force: true });
+		await choice('Unlisted').click();
+		await expect.element(chosen()).toHaveTextContent('unlisted');
+		expect(confirmVisibility.mock.calls.map(([next]) => next)).toEqual(['unlisted']);
+	});
+
+	it("keeps the kit's words for its own choice given as an option", async () => {
+		render(VisibilityFixture, {
+			adapter: createAdapter(),
+			viewer,
+			visibilityOptions: ['public', { value: 'private', unavailable: 'Not for this calendar.' }]
+		});
+		await expect.element(choice('Private')).toBeDisabled();
+		await expect
+			.element(page.getByText('Anyone can view and it appears in discovery.'))
+			.toBeVisible();
+	});
+
 	it('keeps the current choice when the page declines the change', async () => {
 		const confirmVisibility = vi.fn<(next: Visibility) => boolean>(() => false);
 		render(VisibilityFixture, {
@@ -98,6 +152,18 @@ describe('the editor visibility switch', () => {
 		});
 		await choice('Private').click();
 		await expect.element(chosen()).toHaveTextContent('private');
+		expect(await publishedPreferences(adapter)).toEqual({ showInDiscovery: false });
+	});
+
+	it("saves the page's own choice as not in discovery", async () => {
+		const adapter = createAdapter();
+		render(VisibilityFixture, {
+			adapter,
+			viewer,
+			visibilityOptions: ['public', 'unlisted', members]
+		});
+		await choice('Members only').click();
+		await expect.element(chosen()).toHaveTextContent('members');
 		expect(await publishedPreferences(adapter)).toEqual({ showInDiscovery: false });
 	});
 

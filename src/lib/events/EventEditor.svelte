@@ -25,7 +25,8 @@
 		type EventEditorPrefill,
 		type EventLocation,
 		type EventMode,
-		type Visibility
+		type Visibility,
+		type VisibilityOption
 	} from './editor/types';
 	import { buildEventRecord, buildThumbnailMedia, renderPresetThumbnail } from './editor/save';
 	import { LocationValidationError } from './editor/location';
@@ -57,11 +58,14 @@
 		/** Where the editor loads the event's current image from; the public CDN by default. */
 		mediaUrl?: EventMediaUrl;
 		/** Who can see the event. Bind it to follow the host's choice; an existing event's record sets it. */
-		visibility?: Visibility;
-		/** The choices the switch offers, in order. Public and Unlisted by default. */
-		visibilityOptions?: readonly Visibility[];
+		visibility?: string;
+		/**
+		 * The choices the switch offers, in order. Public and Unlisted by default. A string is one of
+		 * the kit's choices with the kit's words; an option can also be the page's own choice.
+		 */
+		visibilityOptions?: readonly (Visibility | VisibilityOption)[];
 		/** Asked before the choice changes; returning false keeps the current one. */
-		confirmVisibility?: (next: Visibility) => boolean | Promise<boolean>;
+		confirmVisibility?(next: string): boolean | Promise<boolean>;
 	} = $props();
 
 	let isNew = $derived(eventData === null);
@@ -132,13 +136,36 @@
 		];
 	});
 	let showVisibility = $derived(adapter.features.visibility !== false);
-	const VISIBILITY_LABELS: Record<Visibility, string> = {
+	const VISIBILITY_LABELS: Partial<Record<string, string>> = {
 		public: 'Public',
 		unlisted: 'Unlisted',
 		private: 'Private'
 	};
-	async function chooseVisibility(next: Visibility) {
-		if (next === visibility) return;
+	const VISIBILITY_DESCRIPTIONS: Partial<Record<string, string>> = {
+		public: 'Anyone can view and it appears in discovery.',
+		unlisted: 'Public to anyone with the link, but hidden from discovery.',
+		private: 'Only people you invite can see it.'
+	};
+	let switchOptions = $derived(
+		visibilityOptions.map((option) => {
+			const { value, label, description, unavailable }: VisibilityOption =
+				typeof option === 'string' ? { value: option } : option;
+			return {
+				value,
+				label: label ?? VISIBILITY_LABELS[value] ?? value,
+				description,
+				unavailable
+			};
+		})
+	);
+	let visibilityDescription = $derived(
+		switchOptions.find((option) => option.value === visibility)?.description ??
+			VISIBILITY_DESCRIPTIONS[visibility]
+	);
+	const uid = $props.id();
+	async function chooseVisibility(next: string) {
+		const option = switchOptions.find((o) => o.value === next);
+		if (!option || next === visibility || option.unavailable) return;
 		if (confirmVisibility && !(await confirmVisibility(next))) return;
 		visibility = next;
 	}
@@ -456,25 +483,39 @@
 									bind:value={
 										() => visibility,
 										(val) => {
-											if (val) void chooseVisibility(val as Visibility);
+											if (val) void chooseVisibility(val);
 										}
 									}
 									class="w-fit"
 									size="xs"
 								>
-									{#each visibilityOptions as option (option)}
-										<ToggleGroupItem value={option}>{VISIBILITY_LABELS[option]}</ToggleGroupItem>
+									{#each switchOptions as option, i (option.value)}
+										<ToggleGroupItem
+											value={option.value}
+											disabled={!!option.unavailable}
+											aria-describedby={option.unavailable
+												? `${uid}-visibility-${i}-unavailable`
+												: undefined}
+										>
+											{option.label}
+										</ToggleGroupItem>
 									{/each}
 								</ToggleGroup>
-								<div class="mt-1.5 text-xs text-base-600 dark:text-base-400">
-									{#if visibility === 'public'}
-										Anyone can view and it appears in discovery.
-									{:else if visibility === 'unlisted'}
-										Public to anyone with the link, but hidden from discovery.
-									{:else}
-										Only people you invite can see it.
+								{#if visibilityDescription}
+									<div class="mt-1.5 text-xs text-base-600 dark:text-base-400">
+										{visibilityDescription}
+									</div>
+								{/if}
+								{#each switchOptions as option, i (option.value)}
+									{#if option.unavailable}
+										<p
+											id={`${uid}-visibility-${i}-unavailable`}
+											class="mt-1 text-xs text-base-600 dark:text-base-400"
+										>
+											{option.unavailable}
+										</p>
 									{/if}
-								</div>
+								{/each}
 							</div>
 						{/if}
 

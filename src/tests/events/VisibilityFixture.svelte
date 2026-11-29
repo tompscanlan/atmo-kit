@@ -1,7 +1,7 @@
 <script lang="ts">
 	import EventEditor from '../../lib/events/EventEditor.svelte';
 	import type { EditorAdapter, EditorViewer } from '../../lib/events/editor/adapter.js';
-	import type { Visibility } from '../../lib/events/editor/types.js';
+	import type { Visibility, VisibilityOption } from '../../lib/events/editor/types.js';
 	import type { FlatEventRecord } from '../../lib/events/contrail.js';
 	let {
 		adapter,
@@ -13,10 +13,10 @@
 		adapter: EditorAdapter;
 		viewer: EditorViewer;
 		eventData?: FlatEventRecord | null;
-		visibilityOptions?: readonly Visibility[];
-		confirmVisibility?: (next: Visibility) => boolean | Promise<boolean>;
+		visibilityOptions?: readonly (Visibility | VisibilityOption)[];
+		confirmVisibility?(next: string): boolean | Promise<boolean>;
 	} = $props();
-	let visibility = $state<Visibility>('public');
+	let visibility = $state<string>('public');
 </script>
 
 <EventEditor
