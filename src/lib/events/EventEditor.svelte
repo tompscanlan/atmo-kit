@@ -59,7 +59,9 @@
 		mediaUrl?: EventMediaUrl;
 		/**
 		 * Who can see the event. Bind it to follow the host's choice. An existing event's record sets
-		 * it to Public or Unlisted, unless it holds a page's own value.
+		 * it to Public or Unlisted, unless it holds a page's own value. A `string`, not
+		 * `EventVisibility`, since a page can add values of its own; TypeScript doesn't check it
+		 * against `visibilityOptions`.
 		 */
 		visibility?: string;
 		/**
@@ -67,7 +69,10 @@
 		 * the kit's choices with the kit's words; an option can also be the page's own choice.
 		 */
 		visibilityOptions?: readonly (Visibility | VisibilityOption)[];
-		/** Asked before the choice changes; returning false keeps the current one. */
+		/**
+		 * Asked before the choice changes, with the option's value; returning false keeps the current
+		 * one. A method, so a handler typed `(next: EventVisibility) => …` still compiles.
+		 */
 		confirmVisibility?(next: string): boolean | Promise<boolean>;
 	} = $props();
 
