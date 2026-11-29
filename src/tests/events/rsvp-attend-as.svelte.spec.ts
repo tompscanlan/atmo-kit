@@ -26,4 +26,24 @@ describe('"Attend as" line', () => {
 		});
 		await expect.element(page.getByText('host.example.com', { exact: true })).toBeVisible();
 	});
+
+	it('falls back to the DID when there is no handle', async () => {
+		render(EventRsvp, {
+			eventUri,
+			eventCid: null,
+			adapter: createAdapter(),
+			viewer: { ...viewer, displayName: undefined, handle: undefined }
+		});
+		await expect.element(page.getByText(viewer.did!, { exact: true })).toBeVisible();
+	});
+
+	it('names the picture "Account" when the viewer has no name, handle or DID', async () => {
+		render(EventRsvp, {
+			eventUri,
+			eventCid: null,
+			adapter: createAdapter(),
+			viewer: { isLoggedIn: true, did: null }
+		});
+		await expect.element(page.getByRole('img', { name: 'Account', exact: true })).toBeVisible();
+	});
 });
