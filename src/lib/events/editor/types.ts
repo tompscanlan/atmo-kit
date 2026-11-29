@@ -2,16 +2,15 @@ export type EventMode = 'inperson' | 'virtual' | 'hybrid';
 export type Visibility = 'public' | 'unlisted' | 'private';
 
 /**
- * One choice on the editor's visibility switch. `label` and `description` default to the kit's
- * words for `'public'`, `'unlisted'` and `'private'`; a page's own value needs both. An option
- * with `unavailable` is shown but can't be picked, and that reason shows under the switch.
+ * One choice on the editor's visibility switch. For `'public'`, `'unlisted'` and `'private'`,
+ * `label` and `description` default to the kit's words. Any other value is the page's own and
+ * needs a `label`; without a `description`, no line shows under the switch while it is picked. An
+ * option with `unavailable` is shown but can't be picked, and that reason shows under the switch.
+ * `V` checks the values in a page's list; the editor's `visibility` is a `string` whatever it is.
  */
-export type VisibilityOption<V extends string = string> = {
-	value: V;
-	label?: string;
-	description?: string;
-	unavailable?: string;
-};
+export type VisibilityOption<V extends string = string> =
+	| { value: V & Visibility; label?: string; description?: string; unavailable?: string }
+	| { value: V; label: string; description?: string; unavailable?: string };
 
 export interface EventLocation {
 	street?: string;

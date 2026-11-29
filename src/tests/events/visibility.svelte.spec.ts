@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import type { ComponentProps } from 'svelte';
+import type EventEditor from '../../lib/events/EventEditor.svelte';
 import type { Visibility } from '../../lib/events/editor/types.js';
 import { createAdapter, event, viewer } from './fixtures.js';
 import VisibilityFixture from './VisibilityFixture.svelte';
@@ -59,6 +61,17 @@ describe('the editor visibility switch', () => {
 		await expect
 			.element(page.getByText('Public to anyone with the link, but hidden from discovery.'))
 			.toBeVisible();
+	});
+
+	it("needs a label for the page's own choice, and not for the kit's", () => {
+		const options: ComponentProps<typeof EventEditor>['visibilityOptions'] = [
+			'public',
+			{ value: 'unlisted', unavailable: 'Not for this calendar.' },
+			members,
+			// @ts-expect-error the page's own value has no kit words to fall back on
+			{ value: 'members', description: "Only the group's members can see it." }
+		];
+		expect(options).toHaveLength(4);
 	});
 
 	it("shows a choice the host can't pick, with the reason, and never picks it", async () => {
