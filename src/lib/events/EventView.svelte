@@ -196,10 +196,15 @@
 			if (!share) return;
 			shareModalTitle = 'Event created!';
 			// Someone posting for another account (such as a group) names that host,
-			// by its handle when it has no display name.
-			const hostName = !isHost && (hostProfile?.displayName || hostProfile?.handle);
-			const hosting = hostName ? `${hostName} is hosting` : "I'm hosting";
-			shareModalText = `${hosting} "${eventData.name}"!\n\n${shareUrl}`;
+			// by its handle when it has no display name, and says only the event's
+			// name when there is no name for the host.
+			const hostName = hostProfile?.displayName || hostProfile?.handle;
+			const caption = isHost
+				? `I'm hosting "${eventData.name}"!`
+				: hostName
+					? `${hostName} is hosting "${eventData.name}"!`
+					: eventData.name;
+			shareModalText = `${caption}\n\n${shareUrl}`;
 			canSetEventComments = isHost;
 			showShareModal = true;
 		}

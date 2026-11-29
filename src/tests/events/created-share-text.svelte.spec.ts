@@ -21,12 +21,13 @@ const groupEvent = {
 };
 
 /** Opens the page as it is right after the event was created. */
-function createdPage(hostProfile: HostProfile, member: EditorViewer = viewer) {
+function createdPage(hostProfile: HostProfile | null, member: EditorViewer = viewer) {
+	const did = hostProfile?.did ?? groupDid;
 	history.replaceState({}, '', `${window.location.pathname}?created=1`);
 	return render(EventView, {
 		data: {
-			eventData: hostProfile.did === groupDid ? groupEvent : event,
-			actorDid: hostProfile.did,
+			eventData: did === groupDid ? groupEvent : event,
+			actorDid: did,
 			rkey: event.rkey,
 			hostProfile,
 			attendees: { going: [], interested: [], goingCount: 0, interestedCount: 0 }
@@ -78,5 +79,10 @@ describe('"Event created" share text', () => {
 		expect(await intentText()).toMatch(
 			/^walks\.example\.com is hosting "Small web, big ideas"!\n\n/
 		);
+	});
+
+	it("shares only the event's name and link when there is no host profile", async () => {
+		createdPage(null, manualSharer);
+		expect(await intentText()).toMatch(/^Small web, big ideas\n\nhttp/);
 	});
 });
