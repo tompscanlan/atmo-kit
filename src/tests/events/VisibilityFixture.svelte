@@ -1,22 +1,26 @@
 <script lang="ts">
 	import EventEditor from '../../lib/events/EventEditor.svelte';
 	import type { EditorAdapter, EditorViewer } from '../../lib/events/editor/adapter.js';
-	import type { Visibility } from '../../lib/events/editor/types.js';
+	import type { Visibility, VisibilityOption } from '../../lib/events/editor/types.js';
 	import type { FlatEventRecord } from '../../lib/events/contrail.js';
 	let {
 		adapter,
 		viewer,
 		eventData = null,
 		visibilityOptions,
-		confirmVisibility
+		confirmVisibility,
+		visibility: initialVisibility = 'public'
 	}: {
 		adapter: EditorAdapter;
 		viewer: EditorViewer;
 		eventData?: FlatEventRecord | null;
-		visibilityOptions?: readonly Visibility[];
+		visibilityOptions?: readonly (Visibility | VisibilityOption)[];
 		confirmVisibility?: (next: Visibility) => boolean | Promise<boolean>;
+		/** The page's value before the editor mounts. */
+		visibility?: Visibility;
 	} = $props();
-	let visibility = $state<Visibility>('public');
+	// svelte-ignore state_referenced_locally
+	let visibility = $state<Visibility>(initialVisibility);
 </script>
 
 <EventEditor

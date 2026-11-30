@@ -1,6 +1,19 @@
 export type EventMode = 'inperson' | 'virtual' | 'hybrid';
 export type Visibility = 'public' | 'unlisted' | 'private';
 
+/**
+ * One of the kit's choices on the editor's visibility switch, as a page words it. `label` is its
+ * name on the switch and `description` the line under the switch while it is picked; left out,
+ * the kit's words stay. With `unavailable`, the choice is shown but can't be picked, and that
+ * reason shows under the switch. The words change nothing else: the choice saves as it always does.
+ */
+export type VisibilityOption = {
+	value: Visibility;
+	label?: string;
+	description?: string;
+	unavailable?: string;
+};
+
 export interface EventLocation {
 	street?: string;
 	locality?: string;

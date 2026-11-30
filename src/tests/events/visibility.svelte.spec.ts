@@ -37,6 +37,84 @@ describe('the editor visibility switch', () => {
 		await expect.element(chosen()).toHaveTextContent('unlisted');
 	});
 
+	it("keeps the kit's words for every choice the page doesn't word itself", async () => {
+		render(VisibilityFixture, {
+			adapter: createAdapter(),
+			viewer,
+			visibilityOptions: [
+				'public',
+				{ value: 'unlisted', description: 'Only people with the link can find it.' },
+				{ value: 'private' }
+			]
+		});
+		await expect
+			.element(page.getByText('Anyone can view and it appears in discovery.'))
+			.toBeVisible();
+		await choice('Unlisted').click();
+		await expect.element(page.getByText('Only people with the link can find it.')).toBeVisible();
+		await choice('Private').click();
+		await expect.element(page.getByText('Only people you invite can see it.')).toBeVisible();
+	});
+
+	it('names a choice and its line the way the page words them, and saves it as before', async () => {
+		const adapter = createAdapter();
+		render(VisibilityFixture, {
+			adapter,
+			viewer,
+			visibilityOptions: [
+				'public',
+				'unlisted',
+				{
+					value: 'private',
+					label: 'Members only',
+					description: "Only the group's members can see it."
+				}
+			]
+		});
+		await choice('Members only').click();
+		await expect.element(chosen()).toHaveTextContent('private');
+		await expect.element(page.getByText("Only the group's members can see it.")).toBeVisible();
+		expect(choice('Private').elements()).toHaveLength(0);
+		expect(page.getByText('Only people you invite can see it.').elements()).toHaveLength(0);
+		expect(await publishedPreferences(adapter)).toEqual({ showInDiscovery: false });
+	});
+
+	it("shows a choice the host can't pick, with the reason, and never picks it", async () => {
+		const reason = 'Members-only events need an admin to give you the event writer role.';
+		const confirmVisibility = vi.fn<(next: Visibility) => boolean>(() => true);
+		render(VisibilityFixture, {
+			adapter: createAdapter(),
+			viewer,
+			visibilityOptions: ['public', 'unlisted', { value: 'private', unavailable: reason }],
+			confirmVisibility
+		});
+		await expect.element(choice('Private')).toBeDisabled();
+		await expect.element(choice('Private')).toHaveAccessibleDescription(reason);
+		await expect.element(page.getByText(reason)).toBeVisible();
+		await choice('Private').click({ force: true });
+		await choice('Unlisted').click();
+		await expect.element(chosen()).toHaveTextContent('unlisted');
+		expect(confirmVisibility.mock.calls.map(([next]) => next)).toEqual(['unlisted']);
+	});
+
+	it('shows a reason that two choices share once', async () => {
+		const reason = "Your role in this group doesn't let you post public events.";
+		render(VisibilityFixture, {
+			adapter: createAdapter(),
+			viewer,
+			visibility: 'private',
+			visibilityOptions: [
+				{ value: 'public', unavailable: reason },
+				{ value: 'unlisted', unavailable: reason },
+				'private'
+			]
+		});
+		await expect.element(choice('Public')).toHaveAccessibleDescription(reason);
+		await expect.element(choice('Unlisted')).toHaveAccessibleDescription(reason);
+		expect(page.getByText(reason).elements()).toHaveLength(1);
+		await expect.element(choice('Private')).toHaveAttribute('aria-checked', 'true');
+	});
+
 	it('keeps the current choice when the page declines the change', async () => {
 		const confirmVisibility = vi.fn<(next: Visibility) => boolean>(() => false);
 		render(VisibilityFixture, {
@@ -115,5 +193,18 @@ describe('the editor visibility switch', () => {
 		});
 		await expect.element(chosen()).toHaveTextContent('unlisted');
 		await expect.element(choice('Unlisted')).toHaveAttribute('aria-checked', 'true');
+	});
+
+	it('keeps Private for an existing event when the page sets it', async () => {
+		render(VisibilityFixture, {
+			adapter: createAdapter(),
+			viewer,
+			eventData: { ...event, preferences: { showInDiscovery: false } } as typeof event,
+			visibilityOptions: ['public', 'unlisted', 'private'],
+			visibility: 'private'
+		});
+		await expect.element(choice('Private')).toHaveAttribute('aria-checked', 'true');
+		await expect.element(chosen()).toHaveTextContent('private');
+		await expect.element(choice('Unlisted')).toHaveAttribute('aria-checked', 'false');
 	});
 });
