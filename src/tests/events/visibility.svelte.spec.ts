@@ -208,4 +208,17 @@ describe('the editor visibility switch', () => {
 		await expect.element(chosen()).toHaveTextContent('members');
 		await expect.element(choice('Unlisted')).toHaveAttribute('aria-checked', 'false');
 	});
+
+	it('keeps Private for an existing event when the page sets it', async () => {
+		render(VisibilityFixture, {
+			adapter: createAdapter(),
+			viewer,
+			eventData: { ...event, preferences: { showInDiscovery: false } } as typeof event,
+			visibilityOptions: ['public', 'unlisted', 'private'],
+			visibility: 'private'
+		});
+		await expect.element(choice('Private')).toHaveAttribute('aria-checked', 'true');
+		await expect.element(chosen()).toHaveTextContent('private');
+		await expect.element(choice('Unlisted')).toHaveAttribute('aria-checked', 'false');
+	});
 });

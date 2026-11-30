@@ -59,7 +59,7 @@
 		mediaUrl?: EventMediaUrl;
 		/**
 		 * Who can see the event. Bind it to follow the host's choice. An existing event's record sets
-		 * it to Public or Unlisted, unless it holds a page's own value. A `string`, not
+		 * it to Public or Unlisted, unless it holds `'private'` or a page's own value. A `string`, not
 		 * `EventVisibility`, since a page can add values of its own; TypeScript doesn't check it
 		 * against `visibilityOptions`.
 		 */
@@ -144,7 +144,8 @@
 		];
 	});
 	let showVisibility = $derived(adapter.features.visibility !== false);
-	const KIT_VISIBILITIES: readonly string[] = ['public', 'unlisted', 'private'];
+	/** The choices an event's record can tell apart; the record sets only these. */
+	const RECORD_VISIBILITIES: readonly string[] = ['public', 'unlisted'];
 	const VISIBILITY_LABELS: Partial<Record<string, string>> = {
 		public: 'Public',
 		unlisted: 'Unlisted',
@@ -241,8 +242,8 @@
 		mode = eventData.mode ? stripModePrefix(eventData.mode) : 'inperson';
 		const prefs = (eventData as unknown as { preferences?: { showInDiscovery?: boolean } })
 			.preferences;
-		// The record only tells Public from Unlisted. A page's own value says more, so it stays.
-		if (KIT_VISIBILITIES.includes(visibility))
+		// The record only tells Public from Unlisted, so Private or a page's own value stays.
+		if (RECORD_VISIBILITIES.includes(visibility))
 			visibility = prefs && prefs.showInDiscovery === false ? 'unlisted' : 'public';
 		links = eventData.uris ? eventData.uris.map((l) => ({ uri: l.uri, name: l.name || '' })) : [];
 		if (eventData.theme) eventTheme = { ...eventData.theme };
