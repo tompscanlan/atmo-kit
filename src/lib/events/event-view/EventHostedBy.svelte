@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Users } from '@sketchyicons/svelte';
 	import { Avatar } from '../../index.js';
 	import type { HostProfile } from '../contrail.js';
 
@@ -27,6 +28,7 @@
 	>
 		<Avatar
 			src={hostProfile?.avatar}
+			icon={hostProfile?.kind === 'group' ? Users : undefined}
 			name={hostProfile?.displayName || hostProfile?.handle || did}
 			class="size-8 shrink-0"
 		/>
