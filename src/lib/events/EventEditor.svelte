@@ -630,4 +630,7 @@
 	{adapter}
 	{viewer}
 	accent={eventTheme.accentColor}
+	showInDiscovery={showVisibility
+		? visibility === 'public'
+		: eventData?.preferences?.showInDiscovery}
 />
