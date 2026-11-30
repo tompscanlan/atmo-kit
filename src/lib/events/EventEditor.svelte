@@ -29,6 +29,7 @@
 	} from './editor/types';
 	import { buildEventRecord, buildThumbnailMedia, renderPresetThumbnail } from './editor/save';
 	import { LocationValidationError } from './editor/location';
+	import { isEventSaveError } from './editor/adapter';
 	import { DEFAULT_PRESET, hashSeed } from './thumbnails/designs';
 	import type { EditorAdapter, EditorViewer } from './editor/adapter';
 
@@ -277,6 +278,7 @@
 			// The default cover a new event gets without asking isn't worth losing the event over, so
 			// if it doesn't upload the event is saved without it. A cover the host chose, a preset as
 			// much as an image, fails the save instead, so it is never left out without their knowing.
+			// An EventSaveError fails the save whatever the cover: the adapter refused it on purpose.
 			const defaultCover =
 				isNew &&
 				!coverChosen &&
@@ -295,7 +297,7 @@
 							try {
 								return (await adapter.uploadBlob(blob)) as unknown as Record<string, unknown>;
 							} catch (e) {
-								if (!defaultCover) throw e;
+								if (!defaultCover || isEventSaveError(e)) throw e;
 								console.warn('Generated cover not uploaded; saving the event without it:', e);
 								return null;
 							}
@@ -338,8 +340,9 @@
 			adapter.onSaved({ uri: result.uri, rkey, isNew });
 		} catch (e) {
 			console.error(`Failed to ${isNew ? 'create' : 'save'} event:`, e);
+			// A blank reason would show nothing, so it gets the editor's own line.
 			error =
-				e instanceof LocationValidationError
+				e instanceof LocationValidationError || (isEventSaveError(e) && e.message.trim())
 					? e.message
 					: `Failed to ${isNew ? 'create' : 'save'} event. Please try again.`;
 		} finally {
@@ -528,7 +531,7 @@
 						</div>
 
 						{#if error}
-							<p class="mb-4 text-sm text-red-600 dark:text-red-400">{error}</p>
+							<p role="alert" class="mb-4 text-sm text-red-600 dark:text-red-400">{error}</p>
 						{/if}
 
 						<Button type="submit" disabled={submitting || !name.trim() || !startsAt || !endsAt}>
