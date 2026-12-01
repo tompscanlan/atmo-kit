@@ -16,7 +16,7 @@
 		Tabs
 	} from '#lib';
 	import type { AccentColor, BaseColor } from '#lib';
-	import { Check, Heart, Settings2, Sun } from '@sketchyicons/svelte';
+	import { Check, Heart, Settings2, Sun, Users } from '@sketchyicons/svelte';
 	import { coast, mika } from './fixtures.js';
 	let { name, compact = false }: { name: string; compact?: boolean } = $props();
 	let liked = $state(false),
@@ -77,7 +77,7 @@
 		<Avatar name="Mika Chen" src={mika} size={compact ? 44 : 80} /><Avatar
 			name="Noor Patel"
 			size={compact ? 36 : 56}
-		/><Avatar name="Jo" size={28} />
+		/><Avatar name="Jo" size={28} /><Avatar name="Walking Club" icon={Users} size={28} />
 	</div>
 {:else if name === 'InsetImage'}
 	<InsetImage

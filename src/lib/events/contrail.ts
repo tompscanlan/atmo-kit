@@ -27,6 +27,8 @@ export type HostProfile = {
 	handle?: string;
 	displayName?: string;
 	avatar?: string;
+	/** A group host falls back to a group icon when it has no avatar. */
+	kind?: 'person' | 'group';
 };
 
 export type AttendeeInfo = {
