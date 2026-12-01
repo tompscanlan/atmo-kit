@@ -70,3 +70,18 @@ for (const mode of ['light', 'dark']) {
 		});
 	}
 }
+it('event editor: a failed save is announced', async () => {
+	const adapter = createAdapter();
+	adapter.putRecord.mockRejectedValueOnce(new Error('offline'));
+	render(EventEditor, {
+		eventData: event,
+		actorDid: event.did,
+		rkey: event.rkey,
+		adapter,
+		viewer
+	});
+	await page.getByRole('button', { name: 'Save Changes', exact: true }).click();
+	await expect
+		.element(page.getByRole('alert'))
+		.toHaveTextContent('Failed to save event. Please try again.');
+});

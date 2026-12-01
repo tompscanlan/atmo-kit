@@ -30,6 +30,29 @@ export type EditorViewer = {
 	avatar?: string;
 };
 
+/**
+ * Thrown by an adapter's `putRecord` or `uploadBlob` to have the editor show `message` beside its
+ * save button, such as a refusal the host app can explain. Any other error, or a blank `message`,
+ * shows the editor's own generic line. What was typed stays in the form either way.
+ */
+export class EventSaveError extends Error {
+	constructor(message: string, options?: ErrorOptions) {
+		super(message, options);
+		this.name = 'EventSaveError';
+	}
+}
+
+/**
+ * Also true for an `EventSaveError` from another copy of the kit, such as one a bundler gave the
+ * app's own imports, which `instanceof` doesn't recognise.
+ */
+export function isEventSaveError(e: unknown): e is EventSaveError {
+	return (
+		(e instanceof EventSaveError || (e instanceof Error && e.name === 'EventSaveError')) &&
+		typeof e.message === 'string'
+	);
+}
+
 export type EditorAdapter = {
 	/** The host's routes for profiles, events and editing; see `EventUrls` for the defaults. */
 	urls?: EventUrls;
@@ -50,6 +73,7 @@ export type EditorAdapter = {
 		 */
 		visibility?: boolean;
 	};
+	/** Throw an `EventSaveError` to show its message beside the save button. */
 	putRecord(opts: {
 		collection: string;
 		rkey: string;
@@ -61,6 +85,7 @@ export type EditorAdapter = {
 		record: Record<string, unknown>;
 	}): Promise<{ uri: string; cid?: string }>;
 	deleteRecord(opts: { collection: string; rkey: string }): Promise<void>;
+	/** Throw an `EventSaveError` to show its message beside the save button. */
 	uploadBlob(blob: Blob): Promise<EditorBlobRef>;
 	getRecord(opts: {
 		did: string;

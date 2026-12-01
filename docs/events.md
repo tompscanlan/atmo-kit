@@ -51,9 +51,11 @@ Event components read Bluesky's public AppView and CDN by default. Apps using ot
 
 Event cards and covers prefer native `media` images, then an HTTPS `poster.url`, then a URI named `Event Image` (laugh.town compatibility). `getEventExternalImage(event)` from `events-data` returns `{ url, alt, aspectRatio? }` or `null`, validating URLs and optional poster dimensions. It performs no IO; apps must apply their own allowlist/redirect policy before fetching an external image server-side.
 
-When a new event is created with the default cover the editor gives it, and the host hasn't chosen a cover, a failed upload of that cover saves the event without it. Any other cover that fails to upload, an image or a preset the host picked, fails the save, so it is never left out silently.
+When a new event is created with the default cover the editor gives it, and the host hasn't chosen a cover, a failed upload of that cover saves the event without it, unless the adapter refused the upload with an `EventSaveError`. Any other cover that fails to upload, an image or a preset the host picked, fails the save, so it is never left out silently.
 
 Apps implement `EditorAdapter` for authentication prompts, repository IO, uploads, save/delete navigation, and optional linked-record transport/indexing notifications. Keep sessions, Cloudflare bindings, app routes, server endpoints, caching and moderation in the app. The editor/view never imports a consumer's app state. See `EventViewData` and `EditorAdapter` in the public types for the data and callback contracts.
+
+To tell the person why a save was refused, for example that they may no longer post events there, the adapter's `putRecord` or `uploadBlob` throws `EventSaveError` from `events-data`. The editor stops the save and shows the message beside the save button, so word it for that person: what happened, and what they can do about it. Never pass raw upstream or server error text into it; write the message yourself. The editor puts it on one line and cuts it at about 300 characters. Other errors, and an `EventSaveError` with a blank message, get the editor's own message.
 
 An app that only shows events as cards, or event links as cards in its own text, imports from `@atmo-dev/kit/events/card` instead. That entry has `EventCard`, `eventLinkEmbed` and `loadAtmoRsvpEvent` and none of the map or player code, so it needs no optional peers:
 
