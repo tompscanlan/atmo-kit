@@ -27,6 +27,7 @@
 		thumbnailChanged,
 		selectedPreset,
 		accent,
+		showInDiscovery,
 		adapter,
 		viewer
 	}: {
@@ -47,6 +48,8 @@
 		thumbnailChanged: boolean;
 		selectedPreset: string | null;
 		accent: string;
+		/** The event's discovery setting, which the copies get too. Left out of them when undefined. */
+		showInDiscovery?: boolean;
 		adapter: EditorAdapter;
 		viewer: EditorViewer;
 	} = $props();
@@ -182,6 +185,7 @@
 				if (eventEndIso) record.endsAt = eventEndIso;
 				if (media) record.media = media;
 				if (links.length > 0) record.uris = links;
+				if (showInDiscovery !== undefined) record.preferences = { showInDiscovery };
 				if (normalizedLocation) {
 					record.locations = [
 						{
